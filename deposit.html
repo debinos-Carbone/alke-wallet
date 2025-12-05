@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Wallet - Depositar</title>
+    <link rel="stylesheet" href="maxcdn.bootstrapcdn.com">
+    <link rel="stylesheet" href="cdnjs.cloudflare.com">
+    <style>
+        body { background-color: #e9ecef; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; }
+        .container { max-width: 450px; margin-top: 40px; }
+        .card { border-radius: 15px; box-shadow: 0 8px 25px rgba(29, 78, 216, 0.2); border: none; }
+        .btn-primary { background-color: #1d4ed8; border-color: #1d4ed8; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <a href="index.html" class="btn btn-outline-secondary mb-4"><i class="fas fa-arrow-left"></i> Volver</a>
+    <h2 class="text-primary mb-4">Depositar Dinero</h2>
+
+    <div class="card p-4">
+        <form id="depositForm">
+            <div class="form-group">
+                <label for="amount">Monto a depositar:</label>
+                <input type="number" class="form-control" id="amount" placeholder="$0.00" required min="1">
+            </div>
+            <div class="form-group">
+                <label for="method">Método de pago:</label>
+                <select class="form-control" id="method">
+                    <option>Transferencia Bancaria</option>
+                    <option>Tarjeta de Crédito</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block mt-4">Confirmar Depósito</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.getElementById('depositForm').addEventListener('submit', function(event) {
+        event.preventDefault();
+
+        const amountInput = document.getElementById('amount');
+        const depositAmount = parseFloat(amountInput.value);
+
+        if (depositAmount > 0) {
+            let currentBalance = parseFloat(localStorage.getItem('walletBalance')) || 0;
+            currentBalance += depositAmount;
+            localStorage.setItem('walletBalance', currentBalance);
+
+            // Guardar transacción en localStorage
+            const transaction = {
+                type: 'Depósito',
+                description: `Depósito de ${depositAmount.toLocaleString('es-ES')}`,
+                amount: depositAmount,
+                date: new Date().toISOString()
+            };
+            let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+            transactions.push(transaction);
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+
+            alert(`Depósito de $${depositAmount.toLocaleString('es-ES')} realizado con éxito.`);
+            window.location.href = 'index.html';
+        } else {
+            alert('Por favor, ingresa un monto válido.');
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Wallet - Menú Principal</title>
+    <!-- Asegúrate de usar https:// para los enlaces CDN -->
+    <link rel="stylesheet" href="maxcdn.bootstrapcdn.com">
+    <link rel="stylesheet" href="cdnjs.cloudflare.com">
+    <style>
+        body {background-color: #e9ecef;font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;padding: 20px;}
+        .container-fluid {max-width: 1000px;margin-top: 40px;}
+        .header-section { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .balance-card {background: linear-gradient(135deg, #1e3a8a, #1d4ed8); color: white;padding: 30px 20px; border-radius: 15px; box-shadow: 0 8px 25px rgba(29, 78, 216, 0.4);margin-bottom: 30px;}
+        #balanceDisplay { font-size: 3.5rem; font-weight: 700; }
+        .section-title { color: #1e3a8a; font-weight: bold; margin-bottom: 15px; }
+        .action-item {background-color: white; padding: 15px; margin-bottom: 10px; border-radius: 10px;box-shadow: 0 2px 5px rgba(0,0,0,0.05); transition: transform 0.2s; cursor: pointer;display: flex; align-items: center;}
+        .action-item:hover { transform: translateX(5px); }
+        .action-item i { color: #1d4ed8; margin-right: 15px; font-size: 1.5rem; }
+        .contact-list-item { display: flex; justify-content: space-between; align-items: center; }
+        .contacts-container { min-height: 500px; }
+    </style>
+</head>
+<body>
+<div class="container-fluid">
+    <div class="header-section">
+        <h2 class="text-primary">Mi Wallet</h2>
+        <!-- Botón de Cierre de Sesión -->
+        <button id="logoutBtn" class="btn btn-outline-danger" title="Cerrar Sesión">
+            <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+        </button>
+    </div>
+    <div class="row">
+        <div class="col-md-7">
+            <div class="balance-card">
+                <div class="balance-label">Saldo Disponible</div>
+                <h3 id="balanceDisplay">$0,00</h3>
+            </div>
+            <h4 class="section-title">Operaciones</h4>
+            <div class="actions-container">
+                <a href="deposit.html" class="action-item"> <i class="fas fa-arrow-down"></i> Depositar </a>
+                <a href="sendmoney.html" class="action-item"> <i class="fas fa-arrow-right"></i> Enviar Dinero </a>
+                <a href="transactions.html" class="action-item"> <i class="fas fa-list-alt"></i> Movimientos </a>
+            </div>
+        </div>
+        <div class="col-md-5 contacts-container">
+            <h4 class="section-title">Contactos</h4>
+            <div class="card p-4 mb-4">
+                <h5>Añadir Nuevo</h5>
+                <form id="contactForm">
+                    <input type="text" class="form-control mb-2" id="contactApodo" placeholder="Apodo" required>
+                    <input type="text" class="form-control mb-2" id="contactRUT" placeholder="RUT o Identificación" required>
+                    <input type="text" class="form-control mb-2" id="contactName" placeholder="Nombre completo" required>
+                    <input type="email" class="form-control mb-2" id="contactEmail" placeholder="Correo electrónico" required>
+                    <input type="text" class="form-control mb-2" id="contactBank" placeholder="Banco" required>
+                    <input type="text" class="form-control mb-2" id="contactAccountType" placeholder="Tipo de cuenta" required>
+                    <input type="text" class="form-control mb-2" id="contactAccountNumber" placeholder="Número de cuenta" required>
+                    <button type="submit" class="btn btn-primary btn-block mt-2"><i class="fas fa-user-plus"></i> Guardar</button>
+                </form>
+            </div>
+            <h5 class="mt-4">Lista de Contactos</h5>
+            <ul id="contactList" class="list-group"></ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- FUNCIÓN AÑADIDA PARA LIMPIAR DATOS CORRUPTOS ---
+    function cleanContacts() {
+        let contacts = JSON.parse(localStorage.getItem('walletContacts')) || [];
+        // Filtra cualquier contacto que no tenga al menos un apodo válido
+        const cleanList = contacts.filter(contact => contact && contact.apodo && contact.apodo.trim().length > 0);
+        localStorage.setItem('walletContacts', JSON.stringify(cleanList));
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- REDIRECCIÓN INTERACTIVA EN BASE A AUTENTICACIÓN ---
+        // Si el usuario NO está autenticado, redirigir a la página de login
+        if (localStorage.getItem('isAuthenticated') !== 'true') {
+            // Asegúrate de tener un archivo 'login.html' en tu proyecto
+            window.location.href = 'login.html';
+        }
+
+        const balanceDisplay = document.getElementById('balanceDisplay');
+        let balance = localStorage.getItem('walletBalance');
+        if (balance === null) { balance = 60000; localStorage.setItem('walletBalance', balance); }
+        balanceDisplay.textContent = `$${parseFloat(balance).toLocaleString('es-ES', { minimumFractionDigits: 2 })}`;
+
+        cleanContacts();
+        loadContacts();
+    });
+
+    // --- MANEJADOR DEL BOTÓN DE CERRAR SESIÓN ---
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+        // Añadir una caja de confirmación antes de cerrar sesión
+        if (confirm('¿Estás seguro de que quieres cerrar la sesión?')) {
+            localStorage.removeItem('isAuthenticated');
+            // Redirección inmediata tras cerrar sesión
+            window.location.href = 'login.html';
+        }
+    });
+
+    function renderContact(contact) {
+        const li = document.createElement('li');
+        li.className = 'list-group-item';
+        li.innerHTML = `<div><strong>${contact.apodo}</strong> (${contact.rut})<br><small>Nombre: ${contact.nombre}</small><br><small>Email: ${contact.email}</small><br><small>Banco: ${contact.banco}</small><br><small>Tipo: ${contact.tipoCuenta}</small><br><small>N° Cuenta: ${contact.nCuenta}</small></div>`;
+        document.getElementById('contactList').appendChild(li);
+    }
+
+    function loadContacts() {
+        const contacts = JSON.parse(localStorage.getItem('walletContacts')) || [];
+        contacts.forEach(renderContact);
+    }
+
+    document.getElementById('contactForm').addEventListener('submit', function(event) {
+        event.preventDefault();
+        const newContact = {
+            apodo: document.getElementById('contactApodo').value,
+            rut: document.getElementById('contactRUT').value,
+            nombre: document.getElementById('contactName').value,
+            email: document.getElementById('contactEmail').value,
+            banco: document.getElementById('contactBank').value,
+            tipoCuenta: document.getElementById('contactAccountType').value,
+            nCuenta: document.getElementById('contactAccountNumber').value
+        };
+        let contacts = JSON.parse(localStorage.getItem('walletContacts')) || [];
+        contacts.push(newContact);
+        localStorage.setItem('walletContacts', JSON.stringify(contacts));
+        renderContact(newContact);
+        this.reset();
+        alert(`Contacto "${newContact.apodo}" guardado con éxito!`);
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Wallet - Movimientos</title>
+    <link rel="stylesheet" href="maxcdn.bootstrapcdn.com">
+    <link rel="stylesheet" href="cdnjs.cloudflare.com">
+    <style>
+        body { background-color: #e9ecef; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; }
+        .container { max-width: 450px; margin-top: 40px; }
+        .transaction-item {
+            display: flex; justify-content: space-between; align-items: center;
+            background-color: white; padding: 15px; margin-bottom: 10px; border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .amount-pos { color: #28a745; font-weight: bold; } /* Verde para depósitos */
+        .amount-neg { color: #dc3545; font-weight: bold; } /* Rojo para envíos */
+    </style>
+</head>
+<body>
+<div class="container">
+    <a href="index.html" class="btn btn-outline-secondary mb-4"><i class="fas fa-arrow-left"></i> Volver</a>
+    <h2 class="text-primary mb-4">Últimos Movimientos</h2>
+
+    <ul id="transactionsList" class="list-group">
+        <!-- Las transacciones se cargarán aquí -->
+    </ul>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const transactionsList = document.getElementById('transactionsList');
+        const transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+
+        if (transactions.length === 0) {
+            transactionsList.innerHTML = '<li class="list-group-item text-muted text-center">No hay movimientos registrados.</li>';
+            return;
+        }
+
+        // Ordenar transacciones por fecha, las más recientes primero
+        transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        transactions.forEach(tx => {
+            const li = document.createElement('li');
+            li.className = 'list-group-item transaction-item';
+
+            const amountClass = tx.amount >= 0 ? 'amount-pos' : 'amount-neg';
+            const amountPrefix = tx.amount >= 0 ? '+' : '';
+
+            const date = new Date(tx.date);
+            const dateString = `${date.toLocaleDateString()} ${date.toLocaleTimeString()}`;
+
+            li.innerHTML = `
+                <div>
+                    <strong>${tx.description}</strong><br>
+                    <small class="text-muted">${dateString}</small>
+                </div>
+                <span class="${amountClass}">${amountPrefix}$${Math.abs(tx.amount).toLocaleString('es-ES')}</span>
+            `;
+            transactionsList.appendChild(li);
+        });
+    });
+</script>
+</body>
+</html>
